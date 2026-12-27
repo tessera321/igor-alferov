@@ -27,6 +27,8 @@ button[hidden]{display:none!important}
 .btn:hover{background:var(--ink);color:var(--wall)}
 .btn.main{background:var(--ink);color:#f3f1eb}.btn.main:hover{background:#3a3d3d}
 
+.home .head{position:fixed}.home.solid .head{background:var(--wall);pointer-events:auto}
+
 /* пол: нижняя панель, всегда на виду */
 .floor{position:fixed;z-index:15;inset:auto 0 0;height:var(--bar);background:var(--floor);color:var(--onfloor);display:flex;align-items:center;justify-content:space-between;gap:24px;padding:0 var(--pad);font-size:17px;box-shadow:0 -1px 0 rgba(0,0,0,.35)}
 .floor a,.floor button{min-height:44px;display:inline-flex;align-items:center;gap:10px;text-decoration:none;white-space:nowrap}
@@ -189,7 +191,7 @@ button[hidden]{display:none!important}
 .enter .txt{right:20px;width:auto;bottom:calc(7vh + 20px)}
 .enter h1{font-size:46px}.enter .txt p{font-size:18px;margin:12px 0 20px}
 .switch{left:50%;top:66%;transform:translate(-50%,-50%);flex-direction:column;gap:18px}
-.index{padding-top:9vh}.room{grid-template-columns:1fr;gap:22px;padding:26px 0}.strip{justify-content:flex-start;gap:16px}.strip img{height:calc(var(--h)*2.2px)}
+.index{padding-top:124px}.room{grid-template-columns:1fr;gap:22px;padding:26px 0}.strip{justify-content:flex-start;gap:16px}.strip img{height:calc(var(--h)*2.2px)}
 .foot p{width:100%}
 .floor{font-size:16px;gap:12px}.floor .grp{gap:18px}
 .wide{display:none!important}

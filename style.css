@@ -150,7 +150,8 @@ button[hidden]{display:none!important}
 .info .say{font-style:italic;font-size:21px;line-height:28px;margin:10px auto 0}.info .row{margin-top:12px}
 .info .links{display:flex;flex-wrap:wrap;justify-content:center;gap:0 34px;}.info .links a{padding:9px 0;min-height:46px;text-decoration-color:currentColor;text-decoration-color:color-mix(in oklab,currentColor 45%,transparent)}.info .links a:hover{text-decoration-color:currentColor}
 @media(min-width:1360px){.paint{--c:var(--cap)}.info .row{display:flex;justify-content:center;align-items:center;gap:30px;margin-top:4px}.info .links{gap:0 30px}}
-@media(hover:none){body:not(.near) #gl{touch-action:pan-y!important}}
+html:has(.paint){overscroll-behavior-y:none}
+@media(hover:none){body:has(.paint){position:relative}#gl{position:absolute!important;height:100%!important;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}body:not(.near) #gl{touch-action:pan-y!important}.near #gl{height:100dvh!important}}
 #gl{position:fixed;inset:0;width:100vw;height:100svh;z-index:10;visibility:hidden;cursor:grab;touch-action:none}
 .live #gl{visibility:visible}.live .hold img{opacity:0}
 .near .head,.near .info{opacity:0;visibility:hidden}
@@ -247,4 +248,8 @@ button[hidden]{display:none!important}
 .life{display:block}.life>img{position:static;height:66svh}.life article{padding:36px 20px 80px}
 .plain{display:block;padding:132px 20px 70px}.plain figure{margin:50px 0 0}}
 @media(prefers-reduced-motion:reduce){*,::before,::after,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important;transition:none!important}}
+/* телефон боком: картина целиком между шапкой и кнопками, подпись ниже */
+@media(max-width:1100px) and (max-height:500px){body:has(.paint){--head:54px;--bar:76px}
+:has(.paint)>.head{flex-wrap:nowrap}:has(.paint)>.head .name{width:auto;margin-right:auto;padding:0}:has(.paint)>.head nav{width:auto;gap:28px}
+.paint{display:block;padding:calc(var(--head) + 10px) 32px calc(var(--bar) + 20px)}.hold img{--g:3px;width:min(100%,calc((100svh - var(--head) - var(--bar) - 34px)*var(--ar)))}.info{margin:calc(var(--bar) + 10px) auto 0}}
 @media(max-width:370px){#back span{display:none!important}.head{font-size:16px}}

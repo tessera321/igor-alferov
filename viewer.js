@@ -4,22 +4,35 @@
   const $ = s => document.querySelector(s), B = document.body, img = $('.hold img'), cv = $('#gl');
   const bLamp = $('#lamp'), bIn = $('#in'), bOut = $('#out'), bAll = $('#all'), tip = $('.tip');
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, touch = matchMedia('(hover:none)').matches;
-  const barH = () => $('.floor').offsetHeight;
+  // сколько места снизу занимает панель; на широком экране она сбоку
+  const barH = () => matchMedia('(max-width:1100px)').matches ? $('.plate').offsetHeight + 24 : 0;
   let g, P, U = {}, tex, ready = false, lamp = false, live = false, raf = 0, tw = 1, th = 1;
   const cur = { x: 0, y: 0, w: 0, h: 0, a: 0 }, goal = { x: 0, y: 0, w: 0, h: 0, a: 0 };
+  let gap0 = 4;
   let L = [innerWidth * .3, innerHeight * .3], home = null;
 
   const FS = `#version 300 es
 precision highp float;
-uniform sampler2D t; uniform vec2 R,L; uniform vec4 B; uniform float A,K,F; out vec4 o;
+uniform sampler2D t; uniform vec2 R,L; uniform vec4 B; uniform float A,K,F,G; out vec4 o;
+float hs(vec2 p){ p=fract(p*vec2(.1031,.103)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x); }
+float vn(vec2 p){ vec2 i=floor(p),k=fract(p); k=k*k*(3.-2.*k); return mix(mix(hs(i),hs(i+vec2(1,0)),k.x),mix(hs(i+vec2(0,1)),hs(i+1.),k.x),k.y); }
 float Z;
 float H(vec2 u){ vec3 w=vec3(.3,.59,.11); return dot(textureLod(t,u,.6+Z).rgb,w)-dot(textureLod(t,u,4.5+Z*.5).rgb,w)*.85; }
 void main(){
   vec2 f=vec2(gl_FragCoord.x,R.y-gl_FragCoord.y), u=(f-B.xy)/B.zw;
   if(u.x<0.||u.y<0.||u.x>1.||u.y>1.){
-    vec2 q=max(max(B.xy-f,f-B.xy-B.zw)-vec2(0.,F*.4),0.); float s=.42*exp(-length(q)/(F*.9))*smoothstep(B.y,B.y+F*3.,f.y);
+    vec2 dd=max(B.xy-f,f-B.xy-B.zw); float m0=max(dd.x,dd.y), D=G*1.8;
+    if(m0<G){ o=vec4(.075,.065,.05,1); return; }
+    if(m0<G+D){ // тонкая рама: профиль ловит свет лампы
+      float p=(m0-G)/D; vec2 nn=dd.x>dd.y?vec2(f.x<B.x?-1.:1.,0):vec2(0,f.y<B.y?-1.:1.);
+      vec3 n=normalize(vec3(nn*(p*2.-1.)*.85,1)); vec2 l=(L-f)/(R.y*.76); float fl=exp(-dot(l,l)*2.6);
+      vec3 ll=normalize(vec3(l,.45)); float df=max(dot(n,ll),0.), gl=pow(max(dot(n,normalize(ll+vec3(0,0,1))),0.),24.);
+      vec3 b=mix(vec3(.62,.51,.34),vec3(.45,.36,.23),p);
+      o=vec4(mix(b,b*(.3+.85*fl*df)+vec3(.5,.42,.28)*gl*fl*.55,A),1); return; }
+    vec2 q=max(dd-G-D-vec2(0.,F*.4),0.); float s=.42*exp(-length(q)/(F*.9))*smoothstep(B.y,B.y+F*3.,f.y);
     vec2 m=(L-f)/(R.y*.76); float w=exp(-dot(m,m)*2.2)*A;
-    o=vec4(vec3(.25,.225,.18)*w*(1.-s*1.7),s); return; }
+    float z=vn(f/2.)*.7+vn(f/5.)*.3; w*=1.+(z-.5)*.13; w+=(hs(f)-.5)*.012*A;
+    o=vec4(max(vec3(.25,.225,.18)*w*(1.-s*1.7),0.),s); return; }
   vec3 a=textureLod(t,u,max(0.,log2(float(textureSize(t,0).x)/B.z))).rgb;
   float px=max(1.,float(textureSize(t,0).x)/B.z); Z=log2(px);
   vec2 e=1.3*px/vec2(textureSize(t,0)), l=(L-f)/(R.y*.76); float d=length(l);
@@ -41,7 +54,7 @@ void main(){
     g.linkProgram(P); g.useProgram(P);
     g.bindBuffer(g.ARRAY_BUFFER, g.createBuffer()); g.bufferData(g.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), g.STATIC_DRAW);
     const p = g.getAttribLocation(P, 'p'); g.enableVertexAttribArray(p); g.vertexAttribPointer(p, 2, g.FLOAT, false, 0, 0);
-    'R L B A K F'.split(' ').forEach(n => U[n] = g.getUniformLocation(P, n));
+    'R L B A K F G'.split(' ').forEach(n => U[n] = g.getUniformLocation(P, n));
     tex = g.createTexture(); put(img);
     const big = new Image(); big.onload = () => { put(big); wake(); }; big.src = img.dataset.big;
     return true;
@@ -52,7 +65,7 @@ void main(){
     g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_S, g.CLAMP_TO_EDGE); g.texParameteri(g.TEXTURE_2D, g.TEXTURE_WRAP_T, g.CLAMP_TO_EDGE);
     tw = i.naturalWidth; th = i.naturalHeight; ready = true;
   }
-  const rest = () => { const r = img.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
+  const rest = () => { gap0 = parseFloat(getComputedStyle(img).getPropertyValue('--g')) || 4; const r = img.getBoundingClientRect(); return { x: r.left, y: r.top, w: r.width, h: r.height }; };
   const zoomed = () => home && goal.w > home.w * 1.02;
 
   function wake() { if (live && !raf) raf = requestAnimationFrame(frame); }
@@ -78,7 +91,7 @@ void main(){
     if (cv.width !== w || cv.height !== h) { cv.width = w; cv.height = h; }
     g.viewport(0, 0, w, h); g.clearColor(0, 0, 0, 0); g.clear(g.COLOR_BUFFER_BIT);
     g.uniform2f(U.R, w, h); g.uniform2f(U.L, L[0] * r, L[1] * r); g.uniform4f(U.B, cur.x * r, cur.y * r, cur.w * r, cur.h * r);
-    g.uniform1f(U.A, cur.a); g.uniform1f(U.K, Math.pow(Math.max(1, cur.w / home.w), -.75)); g.uniform1f(U.F, 26 * r);
+    g.uniform1f(U.A, cur.a); g.uniform1f(U.K, Math.pow(Math.max(1, cur.w / home.w), -.75)); g.uniform1f(U.F, 26 * r); g.uniform1f(U.G, gap0 * r * Math.max(1, cur.w / home.w));
     g.drawArrays(g.TRIANGLES, 0, 3);
   }
   function start() {
@@ -89,7 +102,7 @@ void main(){
   function sleep() { live = false; B.classList.remove('live'); }
   function ui() {
     const z = zoomed(); B.classList.toggle('near', !!z); B.classList.toggle('lamp', lamp);
-    bLamp.classList.toggle('on', lamp); bLamp.querySelector('span').innerHTML = lamp ? '<i class="wide">Включить свет</i><i class="only-s">Свет</i>' : 'Лампа'; bAll.hidden = !z; bOut.disabled = !z; bOut.style.opacity = z ? 1 : .4;
+bLamp.setAttribute('aria-checked', !lamp); bLamp.querySelector('.wide').textContent = lamp ? 'Включить свет' : 'Выключить свет'; bAll.hidden = !z; bOut.disabled = !z; bOut.style.opacity = z ? 1 : .4;
   }
   function bound() {
     const W = innerWidth, V = innerHeight - barH();
@@ -118,7 +131,7 @@ void main(){
   bIn.onclick = () => zoom(1.6); bOut.onclick = () => zoom(1 / 1.6); bAll.onclick = whole;
   img.addEventListener('click', e => zoom(2.4, e.clientX, e.clientY));
   addEventListener('wheel', e => {
-    if (touch || e.target.closest('.floor') || (!live && e.target !== img)) return;
+    if (touch || e.target.closest('.plate') || (!live && e.target !== img)) return;
     e.preventDefault(); zoom(Math.exp(-e.deltaY * (e.deltaMode ? .04 : .0016)), e.clientX, e.clientY);
   }, { passive: false });
 
@@ -148,7 +161,10 @@ void main(){
   });
   addEventListener('resize', () => { if (!live) return; const z = zoomed(); home = rest(); if (z) bound(); else Object.assign(goal, home, { a: goal.a }); wake(); });
   addEventListener('scroll', () => { if (live && !zoomed()) { home = rest(); Object.assign(goal, home); Object.assign(cur, home); wake(); } }, { passive: true });
-  addEventListener('pointermove', e => { if (lamp && e.pointerType === 'mouse' && e.target !== cv) { take(e); wake(); } });
+  addEventListener('pointermove', e => { if (!lamp || e.pointerType !== 'mouse' || e.target === cv) return;
+    // рука на панели: свет не уходит с картины, а гуляет по ней сам
+    if (e.target.closest?.('.plate')) { if (hand) { hand = false; t0 = performance.now(); } } else take(e);
+    wake(); });
   // лампа загорается сама, как только картина долетела со стены
   let fly = null;
   addEventListener('pagereveal', e => fly = e.viewTransition?.finished);

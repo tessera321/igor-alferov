@@ -164,14 +164,14 @@ void main(){
     const still = !(cam !== goal || mx !== gx || my !== gy || walk || (t0 >= 0 && now - t0 < 2600));
     const dpr = devicePixelRatio || 1, full = v.tall ? Math.min(2, dpr) : Math.min(1.75, Math.max(1.5, dpr)), r = full * (still && sharp > .5 ? 1 : sharp), W = Math.round(v.w * r), Y = Math.round(v.h * r);
     if (cv.width !== W || cv.height !== Y) { cv.width = W; cv.height = Y; }
-    const calmer = 1 - Math.min(1, cam / v.end) * .7;
-    g.viewport(0, 0, W, Y); g.uniform2f(U.R, W, Y); g.uniform2f(U.O, v.ox * r, v.oy * r); g.uniform1f(U.FZ, v.fz * r); g.uniform1i(U.M, sharp > .8 ? 4 : sharp > .5 ? 2 : 1); g.uniform4fv(U.WR, v.tall ? WRt : WRw); g.uniform3f(U.E, mx * .26 * calmer, -my * .07 * calmer, cam);
+    const calmer = 1 - Math.min(1, cam / v.end), ex = mx * (mx < 0 ? .09 : .26) * calmer, ey = my * .07 * calmer;
+    g.viewport(0, 0, W, Y); g.uniform2f(U.R, W, Y); g.uniform2f(U.O, v.ox * r, v.oy * r); g.uniform1f(U.FZ, v.fz * r); g.uniform1i(U.M, sharp > .8 ? 4 : sharp > .5 ? 2 : 1); g.uniform4fv(U.WR, v.tall ? WRt : WRw); g.uniform3f(U.E, ex, -ey, cam);
     const li = [0, 1, 2, 3, 4].map(k => light(k, now)); g.uniform1fv(U.L, [...li, 0]);
     g.drawArrays(g.TRIANGLES, 0, 3);
     // имя написано на первой стене и уходит вместе с ней
     const s = D0 / Math.max(.4, D0 - cam), q = Math.max(0, 1 - (s - 1) / .55);
     if (v.tall) { txt.style.transform = `translateY(${cam * 60}px)`; }
-    else { const b = [txt.offsetLeft, txt.offsetTop]; txt.style.transformOrigin = `${v.ox - b[0]}px ${v.oy - b[1]}px`; txt.style.transform = `translate(${-mx * .26 * v.fz / D0}px,${-my * .07 * v.fz / D0}px) scale(${s})`; }
+    else { const b = [txt.offsetLeft, txt.offsetTop]; txt.style.transformOrigin = `${v.ox - b[0]}px ${v.oy - b[1]}px`; txt.style.transform = `translate(${-ex * v.fz / D0}px,${-ey * v.fz / D0}px) scale(${s})`; }
     txt.style.opacity = q; txt.style.visibility = q ? '' : 'hidden';
     const z = Math.max(0, Math.min(1, (cam / v.end - .9) / .09)); cap.style.opacity = z; cap.style.visibility = z ? 'visible' : 'hidden';
     busy = !still; if (busy) wake();

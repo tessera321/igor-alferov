@@ -9,7 +9,7 @@
   const isList = () => list || small.matches;
   function view() {
     B.classList.toggle('aslist', isList());
-    btn.querySelector('span').textContent = list ? 'На стене' : 'Списком';
+    btn.querySelector('span').textContent = document.documentElement.lang === 'en' ? (list ? 'On the wall' : 'As a list') : list ? 'На стене' : 'Списком';
     if (!isList()) mark();
   }
   btn.onclick = () => { list = !list; localStorage.vid = list ? 'spisok' : 'stena'; view(); scrollTo(0, 0); };

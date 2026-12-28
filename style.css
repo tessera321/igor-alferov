@@ -24,6 +24,7 @@ button[hidden]{display:none!important}
 .head a{text-decoration:none;pointer-events:auto;padding:10px 0}
 .head a:hover,.head a[aria-current]{text-decoration:underline;text-decoration-color:currentColor}
 .head .name{font-size:24px;margin-right:auto}
+.head .lang{min-width:44px;text-align:right;letter-spacing:.04em}
 
 .btn{display:inline-flex;align-items:center;justify-content:center;min-height:50px;padding:0 26px;border:1px solid var(--ink);border-radius:8px;text-decoration:none;transition:background .3s,color .3s}
 .btn:hover{background:var(--ink);color:var(--wall)}
@@ -226,7 +227,7 @@ html:has(.paint){overscroll-behavior-y:none}
 @media(max-width:800px){
 :root{--pad:20px;--head:92px;--bar:84px}.only-s{display:inline!important}
 .head{flex-wrap:wrap;align-content:center;gap:0;font-size:18px}
-.head .name{width:100%;padding:8px 0 4px}.head nav{display:flex!important;justify-content:space-between;width:100%}.head nav a{padding:8px 0}
+.head .name{width:auto;padding:8px 0 4px}.head .lang{padding:8px 0 4px}.head nav{order:3;display:flex!important;justify-content:space-between;width:100%}.head nav a{padding:8px 0}
 .enter .oak{left:50%;top:36%;height:auto;width:calc(100vw - 68px)}
 .enter .cone{background:radial-gradient(90vw 46vh at 50% 28%,var(--glow),transparent)}
 .enter .txt{right:20px;width:auto;bottom:calc(7vh + 20px)}
@@ -250,6 +251,7 @@ html:has(.paint){overscroll-behavior-y:none}
 @media(prefers-reduced-motion:reduce){*,::before,::after,::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important;transition:none!important}}
 /* телефон боком: картина целиком между шапкой и кнопками, подпись ниже */
 @media(max-width:1100px) and (max-height:500px){body:has(.paint){--head:54px;--bar:76px}
-:has(.paint)>.head{flex-wrap:nowrap}:has(.paint)>.head .name{width:auto;margin-right:auto;padding:0}:has(.paint)>.head nav{width:auto;gap:28px}
+:has(.paint)>.head{flex-wrap:nowrap}:has(.paint)>.head .name{width:auto;margin-right:auto;padding:0}:has(.paint)>.head nav{width:auto;gap:28px;order:0}
 .paint{display:block;padding:calc(var(--head) + 10px) 32px calc(var(--bar) + 20px)}.hold img{--g:3px;width:min(100%,calc((100svh - var(--head) - var(--bar) - 34px)*var(--ar)))}.info{margin:calc(var(--bar) + 10px) auto 0}}
 @media(max-width:370px){#back span{display:none!important}.head{font-size:16px}}
+:lang(en) .enter h1{line-height:1.06}

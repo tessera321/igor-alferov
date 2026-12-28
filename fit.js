@@ -5,7 +5,8 @@
   const FR = { net: [0, ''], dub: [3, 'linear-gradient(100deg,#b08d62,#c4a377 40%,#a98557)'], bel: [3, '#eceae4'], tem: [2.5, '#2b2623'], bag: [5, 'linear-gradient(135deg,#8d7443,#c0a870 30%,#8a713f 55%,#b39a62 80%,#7f6838)'] };
   let work = D.works.find(w => w.id === new URLSearchParams(location.search).get('k')) || D.works[0];
   let room = D.rooms.find(r => r.id === (Math.max(work.h, work.w) <= 30 ? 'komod' : 'gostinaya')), frame = 'dub', at = null, k = 1, ox = 0, oy = 0, mine = null;
-  const n = (x, d = 1) => String(+x.toFixed(d)).replace('.', ',');
+  const EN = document.documentElement.lang === 'en', T = (ru, en) => EN ? en : ru, CM = T('см', 'cm');
+  const n = (x, d = 1) => String(+x.toFixed(d)).replace('.', T(',', '.'));
 
   function layout() {
     const W = S.clientWidth, H = S.clientHeight;
@@ -32,12 +33,12 @@
     hang.style.setProperty('--fw', FR[frame][0] * p * k + 'px'); hang.style.setProperty('--fc', FR[frame][1] || 'transparent');
     hang.classList.toggle('framed', frame !== 'net');
     const f = FR[frame][0], up = room.floor ? Math.round((room.floor - at[1]) / p) : 0;
-    dims.textContent = `Картина ${n(work.h)}×${n(work.w)} см` + (f ? `, с рамой ${n(h)}×${n(w)}` : '') + (room.item ? `. ${room.item} ${room.cm} см` : '') + (up && room.id !== 'komod' ? `. Центр на высоте ${up} см` : '');
+    dims.textContent = `${T('Картина', 'Painting')} ${n(work.h)}×${n(work.w)} ${CM}` + (f ? `, ${T('с рамой', 'framed')} ${n(h)}×${n(w)}` : '') + (room.item ? `. ${room.item} ${room.cm} ${CM}` : '') + (up && room.id !== 'komod' ? `. ${T('Центр на высоте', 'Centre at')} ${up} ${CM}` : '');
   }
   const press = (box, id) => document.querySelectorAll(box + ' button[data-id]').forEach(b => b.setAttribute('aria-pressed', b.dataset.id === id));
   function setRoom(r) { room = r; at = null; bg.src = r.src; bg.alt = r.name; press('.rooms', r.id); S.classList.remove('calib'); layout(); }
   function setWork(w) {
-    work = w; at = null; pic.src = w.src; pic.alt = w.t; $('#ttl').textContent = w.t; $('#sz').textContent = `${w.m}. ${n(w.h)}×${n(w.w)} см`;
+    work = w; at = null; pic.src = w.src; pic.alt = w.t; $('#ttl').textContent = w.t; $('#sz').textContent = `${w.m}. ${n(w.h)}×${n(w.w)} ${CM}`;
     $('#page').href = `kartina-${w.id}.html`; press('.works', w.id); history.replaceState(null, '', '?k=' + w.id); place();
   }
   document.querySelectorAll('.rooms button[data-id]').forEach(b => b.onclick = () => b.dataset.id === 'svoya' ? (mine && room !== mine ? setRoom(mine) : file.click()) : setRoom(D.rooms.find(r => r.id === b.dataset.id)));
@@ -55,9 +56,9 @@
   file.onchange = () => {
     const f = file.files[0]; if (!f) return; err.textContent = '';
     const u = URL.createObjectURL(f), t = new Image();
-    t.onerror = () => { err.textContent = 'Это фото не открылось. Подойдёт JPG или PNG.'; URL.revokeObjectURL(u); };
+    t.onerror = () => { err.textContent = T('Это фото не открылось. Подойдёт JPG или PNG.', 'This photo did not open. Try a JPG or PNG.'); URL.revokeObjectURL(u); };
     t.onload = () => {
-      mine = { id: 'svoya', own: true, name: 'Своя стена', src: u, width: t.naturalWidth, height: t.naturalHeight, pxcm: t.naturalWidth / 300, cal: [.3, .7] };
+      mine = { id: 'svoya', own: true, name: T('Своя стена', 'Your wall'), src: u, width: t.naturalWidth, height: t.naturalHeight, pxcm: t.naturalWidth / 300, cal: [.3, .7] };
       $('.rooms [data-id=svoya] .th').style.cssText = `background-image:url(${u})`; $('#other').hidden = false; setRoom(mine); calib();
     };
     t.src = u; file.value = '';
@@ -72,7 +73,7 @@
   });
   $('.cal form').onsubmit = e => {
     e.preventDefault(); const cm = parseFloat($('#cm').value.replace(',', '.')), px = Math.abs(mine.cal[1] - mine.cal[0]) * mine.width;
-    if (!(cm > 0) || px < 8) { $('#cal-err').textContent = 'Нужны две метки по краям предмета и его ширина в сантиметрах.'; return; }
+    if (!(cm > 0) || px < 8) { $('#cal-err').textContent = T('Нужны две метки по краям предмета и его ширина в сантиметрах.', 'Set both marks on the edges of the object and give its width in centimetres.'); return; }
     $('#cal-err').textContent = ''; mine.pxcm = px / cm; S.classList.remove('calib'); at = null; place(); $('#again').hidden = false;
   };
   $('#again').onclick = () => { if (room !== mine) setRoom(mine); calib(); };

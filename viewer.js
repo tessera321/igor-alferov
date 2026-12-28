@@ -3,6 +3,7 @@
 (() => {
   const $ = s => document.querySelector(s), B = document.body, img = $('.hold img'), cv = $('#gl');
   const bLamp = $('#lamp'), bIn = $('#in'), bOut = $('#out'), bAll = $('#all'), tip = $('.tip');
+  const EN = document.documentElement.lang === 'en';
   const calm = matchMedia('(prefers-reduced-motion:reduce)').matches, touch = matchMedia('(hover:none)').matches;
   // на телефоне холст прокручивается вместе со страницей, поэтому точки считаются от её начала
   const oy = () => touch ? scrollY : 0;
@@ -104,7 +105,7 @@ void main(){
   function sleep() { live = false; B.classList.remove('live'); }
   function ui() {
     const z = zoomed(); B.classList.toggle('near', !!z); B.classList.toggle('lamp', lamp);
-bLamp.setAttribute('aria-checked', !lamp); bLamp.querySelector('.wide').textContent = lamp ? 'Включить свет' : 'Выключить свет'; bAll.hidden = !z; bOut.disabled = !z; bOut.style.opacity = z ? 1 : .4;
+bLamp.setAttribute('aria-checked', !lamp); bLamp.querySelector('.wide').textContent = EN ? (lamp ? 'Turn on the light' : 'Turn off the light') : lamp ? 'Включить свет' : 'Выключить свет'; bAll.hidden = !z; bOut.disabled = !z; bOut.style.opacity = z ? 1 : .4;
   }
   function bound() {
     const W = innerWidth, V = innerHeight - barH();
@@ -126,7 +127,7 @@ bLamp.setAttribute('aria-checked', !lamp); bLamp.querySelector('.wide').textCont
   function light(on) {
     if (on && !start()) return;
     lamp = on; goal.a = on ? 1 : 0; localStorage.lampa = on ? 'da' : 'net';
-    if (on) { const b = zoomed() ? { x: 0, y: 0, w: innerWidth, h: innerHeight } : home; if (!hand) L = [b.x + b.w * .12, b.y + b.h * .16]; t0 = performance.now(); if ((localStorage.sovet | 0) < 2) { localStorage.sovet = (localStorage.sovet | 0) + 1; say(touch ? 'Водите пальцем по картине: свет покажет рельеф мазка' : 'Ведите лампу по картине: свет покажет рельеф мазка'); } } else say('');
+    if (on) { const b = zoomed() ? { x: 0, y: 0, w: innerWidth, h: innerHeight } : home; if (!hand) L = [b.x + b.w * .12, b.y + b.h * .16]; t0 = performance.now(); if ((localStorage.sovet | 0) < 2) { localStorage.sovet = (localStorage.sovet | 0) + 1; say(EN ? (touch ? 'Move your finger over the painting: the light brings out the brushwork' : 'Move the lamp over the painting: the light brings out the brushwork') : touch ? 'Водите пальцем по картине: свет покажет рельеф мазка' : 'Ведите лампу по картине: свет покажет рельеф мазка'); } } else say('');
     ui(); wake();
   }
   let tt; const say = s => { clearTimeout(tt); if (s) { tip.textContent = s; tip.classList.add('on'); tt = setTimeout(() => tip.classList.remove('on'), 4200); } else tip.classList.remove('on'); };
